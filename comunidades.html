@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spectrum - Comunidades</title>
+    <!-- Inclui o Tailwind CSS para um estilo moderno e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração do tema: usa a fonte Inter e aplica o gradiente de fundo -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            /* Fundo gradiente de largura total (mantido como solicitado) */
+            background: linear-gradient(135deg, #ffcdd2 0%, #fff9c4 33%, #c8e6c9 66%, #bbdefb 100%);
+            min-height: 100vh;
+            color: var(--color-text-light);
+            transition: all 0.3s ease;
+        }
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-bg {
+            background-color: #ffffff; /* Fundo do cabeçalho */
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .mobile-nav-bar {
+            background-color: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* CLASSE UNIFICADA PARA CARDS INTERATIVOS (Comunidades, Notificações, Eventos) */
+        .interactive-card {
+            transition: all 0.3s ease; /* Transição suave para todos os efeitos */
+            border: 1px solid #f3f4f6; 
+        }
+        .interactive-card:hover {
+            /* Adiciona escala para simular movimento 'para frente' */
+            transform: translateY(-5px) scale(1.02); 
+            /* Sombra mais forte e mais espalhada para o efeito 3D */
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+
+        /* NOVO ESTILO: Interação para itens de lista (eventos do calendário) */
+        .interactive-list-item {
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+        }
+        .interactive-list-item:hover {
+            /* Efeito de elevação e escala sutil para itens menores do calendário */
+            transform: translateY(-2px) scale(1.01); 
+            box-shadow: 0 8px 10px -3px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+        
+        /* Classe para notificação não lida (usa borda lateral para destaque) */
+        .unread-notification {
+            border-left-width: 4px;
+        }
+
+        .post-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        /* Classe customizada para o ícone de like ativo */
+        .liked-icon {
+            color: #3b82f6; /* Cor azul de Tailwind: sky-500 */
+            fill: currentColor;
+        }
+        /* Classe para esconder conteúdo */
+        .hidden-section {
+            display: none;
+        }
+        /* A classe hidden-tab é usada apenas internamente nas abas (Meus Grupos/Explorar) */
+        .hidden-tab {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- 1. HEADER (TOPO DA PÁGINA) -->
+    <header class="header-bg p-4 sticky top-0 z-10 w-full hidden md:block">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Logo e Título -->
+            <div class="flex items-center space-x-2">
+                <!-- Logo SPECTRUM -->
+                <img src="logo_spectrum.png" alt="Logo SPECTRUM - Cérebro com cores do espectro" class="h-8 w-8 object-contain flex-shrink-0">
+                <div>
+                    <h1 class="text-lg font-bold text-gray-800">SPECTRUM</h1>
+                    <p class="text-xs text-gray-500">Connect & Thrive</p>
+                </div>
+            </div>
+            <!-- Navegação Desktop (Agora usa a função navigateTo) -->
+            <nav id="desktop-nav" class="flex space-x-6 text-sm font-medium text-gray-600">
+                <a href="comunidades.html"></a><a href="#" onclick="navigateTo('home')" id="nav-home-desktop" class="hover:text-sky-600 text-sky-600">Home</a>
+                <a href="#" onclick="navigateTo('notificacoes')" id="nav-notificacoes-desktop" class="hover:text-sky-600">Notificações</a>
+                <a href="#" onclick="navigateTo('eventos')" id="nav-eventos-desktop" class="hover:text-sky-600">Eventos</a>
+                <a href="#" onclick="navigateTo('perfil')" id="nav-perfil-desktop" class="hover:text-sky-600">Perfil</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 2. MAIN CONTENT CONTAINER -->
+    <!-- Todos os conteúdos principais estarão aqui dentro. -->
+    <main class="flex-grow p-4 md:p-8 max-w-4xl mx-auto w-full mb-20 md:mb-0">
+        
+        <!-- ============================================== -->
+        <!-- SEÇÃO 1: HOME (Comunidades) - VISÍVEL INICIALMENTE -->
+        <!-- ============================================== -->
+        <div id="content-home" class="main-content">
+            
+            <!-- Título da Seção -->
+            <div class="text-center pt-4 pb-8">
+                <h2 class="text-3xl font-black text-gray-900">Participe de Comunidades</h2>
+                <p class="text-gray-500 mt-1">Conecte-se e compartilhe experiências</p>
+            </div>
+
+            <!-- Navegação por Abas (Tabs) -->
+            <div class="flex justify-center mb-8 border-b border-gray-200">
+                <div class="flex space-x-6">
+                    <!-- ABA ATIVA -->
+                    <button id="tab-grupos" onclick="switchTab('grupos')" class="py-2 px-4 border-b-2 border-sky-600 text-sky-600 font-semibold transition duration-200">
+                        Meus Grupos
+                    </button>
+                    <!-- ABA INATIVA -->
+                    <button id="tab-explorar" onclick="switchTab('explorar')" class="py-2 px-4 border-b-2 border-transparent text-gray-500 hover:text-sky-600 transition duration-200">
+                        Explorar
+                    </button>
+                    <!-- ABA INATIVA -->
+                    <button id="tab-seguindo" onclick="switchTab('seguindo')" class="py-2 px-4 border-b-2 border-transparent text-gray-500 hover:text-sky-600 transition duration-200">
+                        Seguindo
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTEÚDO DAS ABAS INTERNAS DA HOME -->
+            
+            <!-- Conteúdo 1: Meus Grupos (Inicialmente visível) -->
+            <div id="content-grupos" class="space-y-4">
+                <!-- Card 1: TDAH (Verde) -->
+                <div class="interactive-card bg-white p-4 rounded-xl shadow-md flex items-start space-x-4">
+                    <!-- Ícone do Cérebro (TDAH) -->
+                    <div class="bg-green-50 p-3 rounded-full text-green-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v2a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M7 7h10"/><path d="M12 17v4"/><path d="M15 21H9"/><path d="M15 13h1a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-1"/><path d="M9 13h-1a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-green-700">TDAH</h3>
+                        <p class="text-sm text-gray-600">Compartilhe desafios e estratégias para o dia a dia.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Pais de Crianças Pequenas (Azul) -->
+                <div class="interactive-card bg-white p-4 rounded-xl shadow-md flex items-start space-x-4">
+                    <!-- Ícone de Família/Pessoas (Pais) -->
+                    <div class="bg-sky-50 p-3 rounded-full text-sky-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-sky-700">Pais de Crianças Pequenas</h3>
+                        <p class="text-sm text-gray-600">Dicas e apoio para a jornada da primeira infância.</p>
+                        <p class="text-xs text-gray-400 mt-1">Leo_Pai M: Alguém com dica para foco nos estudos...</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Vida Adulta Autista (Laranja) -->
+                <div class="interactive-card bg-white p-4 rounded-xl shadow-md flex items-start space-x-4 relative">
+                    <!-- Ícone de Pessoa (Adulto) -->
+                    <div class="bg-orange-50 p-3 rounded-full text-orange-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-orange-700">Vida Adulta Autista</h3>
+                        <p class="text-sm text-gray-600">Meu filho comecou a falar!</p>
+                        <p class="text-xs text-gray-400 mt-1">Leo_Pai Feliz: Meu filho começou a falar! 🎉</p>
+                    </div>
+                    <!-- Badge de Notificação em vermelho vibrante -->
+                    <span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                        12
+                    </span>
+                </div>
+            </div>
+
+            <!-- Conteúdo 2: Explorar (Inicialmente escondido) - COM FILTROS E TEMAS -->
+            <div id="content-explorar" class="hidden-tab space-y-6">
+                <h3 class="text-xl font-bold text-gray-800 text-center">Encontre sua comunidade ideal</h3>
+
+                <!-- Barra de Pesquisa -->
+                <input type="text" id="search-input" placeholder="Pesquisar por tema, diagnóstico ou interesse..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 shadow-sm">
+                
+                <!-- Filtros e Temas (Tags) -->
+                <div class="bg-white p-4 rounded-xl shadow-md">
+                    <p class="font-semibold text-gray-700 mb-3">Temas Populares:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span onclick="selectTheme('TDAH')" class="bg-sky-100 text-sky-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-sky-200 transition">TDAH</span>
+                        <span onclick="selectTheme('Autismo - TEA')" class="bg-green-100 text-green-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-green-200 transition">Autismo - TEA</span>
+                        <span onclick="selectTheme('Vida Adulta')" class="bg-orange-100 text-orange-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-orange-200 transition">Vida Adulta</span>
+                        <span onclick="selectTheme('Parentalidade')" class="bg-purple-100 text-purple-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-purple-200 transition">Parentalidade</span>
+                        <span onclick="selectTheme('Dificuldade Escolar')" class="bg-red-100 text-red-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-red-200 transition">Dificuldade Escolar</span>
+                        <span onclick="selectTheme('Comportamento Social')" class="bg-yellow-100 text-yellow-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-yellow-200 transition">Comportamento Social</span>
+                        <span onclick="selectTheme('Comorbidades')" class="bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-indigo-200 transition">Comorbidades</span>
+                    </div>
+                </div>
+
+                <!-- NOVA SEÇÃO: Comunidades adicionais -->
+                <div id="more-communities" class="hidden-tab space-y-4 pt-4 border-t border-gray-200">
+                    <h4 class="text-lg font-bold text-gray-700">Comunidades de Aprofundamento:</h4>
+                    <!-- Novo Card 1: Ansiedade Social (Roxo) -->
+                    <div class="interactive-card bg-white p-4 rounded-xl shadow-md flex items-start space-x-4">
+                        <div class="bg-purple-50 p-3 rounded-full text-purple-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><path d="M16 3a4 4 0 0 0-4 4v.5"/><path d="M12 7.5V11"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-purple-700">Ansiedade Social</h3>
+                            <p class="text-sm text-gray-600">Estratégias para interações sociais e gerenciamento de medos.</p>
+                            <button class="mt-2 text-xs bg-purple-500 hover:bg-purple-600 text-white font-medium py-1 px-3 rounded-full transition">Juntar-se</button>
+                        </div>
+                    </div>
+                    <!-- Novo Card 2: Neurodiversidade no Trabalho (Ciano) -->
+                    <div class="interactive-card bg-white p-4 rounded-xl shadow-md flex items-start space-x-4">
+                        <div class="bg-teal-50 p-3 rounded-full text-teal-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-teal-700">Neurodiversidade no Trabalho</h3>
+                            <p class="text-sm text-gray-600">Dicas e discussões sobre ambiente profissional inclusivo e adaptativo.</p>
+                            <button class="mt-2 text-xs bg-teal-500 hover:bg-teal-600 text-white font-medium py-1 px-3 rounded-full transition">Juntar-se</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botão para ver mais -->
+                <div class="text-center">
+                    <button id="load-more-btn" onclick="loadMoreCommunities()" class="bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-6 rounded-lg shadow transition">
+                        Ver mais comunidades
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conteúdo 3: Seguindo (Inicialmente escondido) -->
+            <div id="content-seguindo" class="hidden-tab space-y-4">
+                <h3 class="text-xl font-bold text-gray-800">Últimas Atividades das Comunidades que Você Segue</h3>
+                <p class="text-gray-500 mb-4">Veja os posts mais recentes e interaja com a sua rede.</p>
+
+                <!-- Post 1 (Exemplo: TDAH) -->
+                <div id="post-1" class="post-card bg-white p-4 rounded-xl space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-green-600 font-medium bg-green-50 px-3 py-1 rounded-full text-xs">TDAH</span>
+                        <p class="text-sm text-gray-500">Postado por: <span class="font-semibold text-gray-700">Manu_TDAH</span> há 2h</p>
+                    </div>
+                    <p class="text-gray-800">"Alguém tem uma dica de app/ferramenta para organizar tarefas e conseguir manter o foco no projeto da faculdade? 🤯 Preciso de algo visual e prático!"</p>
+                    
+                    <!-- Botões de Interação -->
+                    <div class="flex space-x-4 text-gray-500 text-sm">
+                        <!-- Curtidas Interativas -->
+                        <button id="like-1" onclick="toggleLike(1)" class="flex items-center space-x-1 cursor-pointer hover:text-sky-600 transition">
+                            <svg id="like-icon-1" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.76l.3-2.64A2 2 0 0 0 16 13h-2z"/></svg>
+                            <span id="like-count-1">42</span>
+                            <span>Curtidas</span>
+                        </button>
+                        <!-- Comentários Expansíveis -->
+                        <button onclick="toggleComments(1)" class="flex items-center space-x-1 cursor-pointer hover:text-sky-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span id="comment-count-1">15</span>
+                            <span>Comentários</span>
+                        </button>
+                    </div>
+
+                    <!-- Seção de Comentários (Inicialmente Escondida) -->
+                    <div id="comments-1" class="hidden-tab mt-4 pt-3 border-t border-gray-100 space-y-2">
+                        <div class="text-sm">
+                            <span class="font-semibold text-sky-600">Ana_Org:</span> Tenta o Trello! É visual e dá para quebrar o projeto em etapas. Salva vidas!
+                        </div>
+                        <div class="text-sm">
+                            <span class="font-semibold text-green-600">Pedro_Foco:</span> Uso o método Pomodoro com o Forest App. Ajudou muito com o foco.
+                        </div>
+                        <div class="text-sm text-gray-500 pt-2 border-t border-gray-100">
+                            <p class="font-medium">Total de 15 comentários. <span class="text-sky-500 cursor-pointer">Ver todos.</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post 2 (Exemplo: Vida Adulta Autista) -->
+                <div id="post-2" class="post-card bg-white p-4 rounded-xl space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-orange-600 font-medium bg-orange-50 px-3 py-1 rounded-full text-xs">Vida Adulta Autista</span>
+                        <p class="text-sm text-gray-500">Postado por: <span class="font-semibold text-gray-700">João_Asperger</span> há 5h</p>
+                    </div>
+                    <p class="text-gray-800">"Consegui organizar meu escritório em casa usando o método KonMari, focando nos meus hiperfocos! Que alívio sensorial. Recomendo muito para quem busca mais ordem! #Organização #VidaAdulta"</p>
+
+                    <!-- Botões de Interação -->
+                    <div class="flex space-x-4 text-gray-500 text-sm">
+                        <!-- Curtidas Interativas -->
+                        <button id="like-2" onclick="toggleLike(2)" class="flex items-center space-x-1 cursor-pointer hover:text-sky-600 transition">
+                            <svg id="like-icon-2" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.76l.3-2.64A2 2 0 0 0 16 13h-2z"/></svg>
+                            <span id="like-count-2">88</span>
+                            <span>Curtidas</span>
+                        </button>
+                        <!-- Comentários Expansíveis -->
+                        <button onclick="toggleComments(2)" class="flex items-center space-x-1 cursor-pointer hover:text-sky-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span id="comment-count-2">34</span>
+                            <span>Comentários</span>
+                        </button>
+                    </div>
+
+                    <!-- Seção de Comentários (Inicialmente Escondida) -->
+                    <div id="comments-2" class="hidden-tab mt-4 pt-3 border-t border-gray-100 space-y-2">
+                        <div class="text-sm">
+                            <span class="font-semibold text-orange-600">Duda_Fofoca:</span> Que máximo! Qual hiperfoco você usou para se motivar a organizar?
+                        </div>
+                        <div class="text-sm">
+                            <span class="font-semibold text-sky-600">Mario_Ajustes:</span> Isso é ótimo! A organização visual ajuda muito com a sobrecarga sensorial.
+                        </div>
+                        <div class="text-sm text-gray-500 pt-2 border-t border-gray-100">
+                            <p class="font-medium">Total de 34 comentários. <span class="text-sky-500 cursor-pointer">Ver todos.</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pt-4">
+                    <button class="text-sky-500 font-semibold hover:text-sky-600 transition">
+                        Carregar mais posts
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ============================================== -->
+        <!-- SEÇÃO 2: NOTIFICAÇÕES (AGORA VAZIA) -->
+        <!-- Conteúdo removido, restando apenas a estrutura base da seção -->
+        <!-- ============================================== -->
+        <div id="content-notificacoes" class="main-content hidden-section">
+            <!-- Conteúdo VAZIO -->
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SEÇÃO 3: EVENTOS (AGORA VAZIA) -->
+        <!-- Conteúdo removido, restando apenas a estrutura base da seção -->
+        <!-- ============================================== -->
+        <div id="content-eventos" class="main-content hidden-section">
+            <!-- Conteúdo VAZIO -->
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SEÇÃO 4: PERFIL (AGORA VAZIA) -->
+        <!-- Conteúdo removido, restando apenas a estrutura base da seção -->
+        <!-- ============================================== -->
+        <div id="content-perfil" class="main-content hidden-section">
+            <!-- Conteúdo VAZIO -->
+        </div>
+
+    </main>
+    
+    <!-- 3. MOBILE NAVIGATION BAR (FIXED BOTTOM - Visível apenas em telas pequenas) -->
+    <nav class="mobile-nav-bar fixed bottom-0 w-full md:hidden py-2">
+        <div id="mobile-nav" class="flex justify-around items-center text-xs text-gray-500">
+            
+            <!-- Home - Comunidades -->
+            <a href="#" onclick="navigateTo('home')" id="nav-home-mobile" class="flex flex-col items-center p-2 text-sky-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 9v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Home</span>
+            </a>
+            
+            <!-- Médicos (Sem Alteração) -->
+            <a href="#" class="flex flex-col items-center p-2 hover:text-sky-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.5V17"/><path d="M15 20.5v-3.5"/><path d="M9 20.5v-3.5"/><path d="M12 13v-2"/><path d="M15 12v-2"/><path d="M9 12v-2"/><path d="M12 9V7"/><path d="M15 6V4"/><path d="M9 6V4"/><circle cx="12" cy="12" r="10"/></svg>
+                <span>Médicos</span>
+            </a>
+
+            <!-- Notificações (Agora funcional) -->
+            <a href="#" onclick="navigateTo('notificacoes')" id="nav-notificacoes-mobile" class="flex flex-col items-center p-2 hover:text-sky-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 6 6v3c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2v-3.34a4.01 4.01 0 0 1 .35-3.83 2 2 0 0 0 0-2.22A4.01 4.01 0 0 1 12 2h0a6 6 0 0 0-6 6z"/><path d="M10.87 15.11a2 2 0 0 0-3.72 1.83l.36.72c.48.97 1.63 1.54 2.78 1.1l1.45-.69"/></svg>
+                <span>Notificações</span>
+            </a>
+
+            <!-- Eventos (Agora funcional) -->
+            <a href="#" onclick="navigateTo('eventos')" id="nav-eventos-mobile" class="flex flex-col items-center p-2 hover:text-sky-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M10 14h4"/><path d="M12 12v4"/></svg>
+                <span>Eventos</span>
+            </a>
+
+            <!-- Perfil (Agora funcional) -->
+            <a href="#" onclick="navigateTo('perfil')" id="nav-perfil-mobile" class="flex flex-col items-center p-2 hover:text-sky-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Perfil</span>
+            </a>
+        </div>
+    </nav>
+    
+    <script>
+        // Função PRINCIPAL para alternar as seções da aplicação (SPA)
+        function navigateTo(sectionId) {
+            // 1. Ocultar todas as seções principais
+            document.querySelectorAll('.main-content').forEach(section => {
+                section.classList.add('hidden-section');
+            });
+
+            // 2. Mostrar a seção selecionada
+            const targetSection = document.getElementById('content-' + sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden-section');
+            }
+
+            // 3. Atualizar o estilo dos links de navegação (Desktop e Mobile)
+            const allNavLinks = document.querySelectorAll('#desktop-nav a, #mobile-nav a');
+            allNavLinks.forEach(link => {
+                // Remove o estilo ativo (azul)
+                link.classList.remove('text-sky-600');
+                link.classList.add('text-gray-500'); // Cor inativa padrão
+            });
+
+            // Aplica o estilo ativo (azul) para o link correspondente no desktop
+            const desktopLink = document.getElementById(`nav-${sectionId}-desktop`);
+            if (desktopLink) {
+                desktopLink.classList.add('text-sky-600');
+                desktopLink.classList.remove('text-gray-500');
+            }
+
+            // Aplica o estilo ativo (azul) para o link correspondente no mobile
+            const mobileLink = document.getElementById(`nav-${sectionId}-mobile`);
+            if (mobileLink) {
+                mobileLink.classList.add('text-sky-600');
+                mobileLink.classList.remove('text-gray-500');
+            }
+            
+            // Certifica-se de que, ao voltar para 'home', a aba interna 'grupos' é reativada
+            if (sectionId === 'home') {
+                 switchTab('grupos');
+            }
+        }
+
+        // Função para alternar a aba ativa e o conteúdo correspondente DENTRO da seção Home
+        function switchTab(activeTabId) {
+            // 1. Ocultar todo o conteúdo interno da Home
+            document.getElementById('content-grupos').classList.add('hidden-tab');
+            document.getElementById('content-explorar').classList.add('hidden-tab');
+            document.getElementById('content-seguindo').classList.add('hidden-tab');
+
+            // 2. Desativar todos os botões (remover classes de ativo)
+            const tabButtons = document.querySelectorAll('.flex.space-x-6 button');
+            tabButtons.forEach(button => {
+                // Remove a cor da borda e do texto
+                button.classList.remove('border-sky-600', 'text-sky-600', 'font-semibold');
+                // Adiciona as classes de inativo
+                button.classList.add('border-transparent', 'text-gray-500', 'hover:text-sky-600');
+            });
+
+            // 3. Ativar o conteúdo da aba selecionada
+            document.getElementById('content-' + activeTabId).classList.remove('hidden-tab');
+
+            // 4. Ativar o botão da aba selecionada (adicionar classes de ativo)
+            const activeTabButton = document.getElementById('tab-' + activeTabId);
+            if (activeTabButton) {
+                // Remove as classes de inativo
+                activeTabButton.classList.remove('border-transparent', 'text-gray-500', 'hover:text-sky-600');
+                // Adiciona as classes de ativo
+                activeTabButton.classList.add('border-sky-600', 'text-sky-600', 'font-semibold');
+            }
+        }
+        
+        // Funções de Interatividade
+        
+        // Função para alternar o estado de "Curtida"
+        function toggleLike(postId) {
+            const likeIcon = document.getElementById('like-icon-' + postId);
+            const likeButton = document.getElementById('like-' + postId);
+            const likeCountSpan = document.getElementById('like-count-' + postId);
+            
+            const isLiked = likeIcon.classList.toggle('liked-icon');
+            
+            let currentCount = parseInt(likeCountSpan.textContent);
+
+            if (isLiked) {
+                likeIcon.setAttribute('fill', 'currentColor');
+                likeButton.classList.remove('text-gray-500');
+                likeButton.classList.add('text-sky-500');
+                currentCount += 1;
+            } else {
+                likeIcon.setAttribute('fill', 'none');
+                likeButton.classList.remove('text-sky-500');
+                likeButton.classList.add('text-gray-500');
+                currentCount -= 1;
+            }
+
+            likeCountSpan.textContent = currentCount;
+        }
+
+        // Função para mostrar/esconder a seção de comentários
+        function toggleComments(postId) {
+            const commentsDiv = document.getElementById('comments-' + postId);
+            commentsDiv.classList.toggle('hidden-tab');
+            
+            if (!commentsDiv.classList.contains('hidden-tab')) {
+                document.getElementById('post-' + postId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Função para preencher a barra de pesquisa ao clicar no tema
+        function selectTheme(theme) {
+            const searchInput = document.getElementById('search-input');
+            searchInput.value = theme;
+            searchInput.focus();
+        }
+
+        // Função para carregar mais comunidades e alternar o texto do botão
+        function loadMoreCommunities() {
+            const moreDiv = document.getElementById('more-communities');
+            const button = document.getElementById('load-more-btn');
+
+            moreDiv.classList.toggle('hidden-tab');
+
+            if (moreDiv.classList.contains('hidden-tab')) {
+                button.textContent = 'Ver mais comunidades';
+                button.classList.remove('bg-gray-500', 'hover:bg-gray-600');
+                button.classList.add('bg-sky-500', 'hover:bg-sky-600');
+            } else {
+                button.textContent = 'Ver menos comunidades';
+                button.classList.remove('bg-sky-500', 'hover:bg-sky-600');
+                button.classList.add('bg-gray-500', 'hover:bg-gray-600');
+            }
+
+            if (!moreDiv.classList.contains('hidden-tab')) {
+                moreDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        // Garante que a seção "Home" esteja ativa ao carregar
+        window.onload = function() {
+            navigateTo('home');
+        };
+    </script>
+
+</body>
+</html>
